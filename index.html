@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#040406">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>SonicVibe Pro GX</title>
+  
+  <!-- Manifest Link for Android Installation -->
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <!-- jsmediatags library for reading ID3 audio tags locally -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cyber: {
+              black: '#040406',
+              dark: '#08080c',
+              panel: 'rgba(15, 15, 22, 0.9)',
+              border: 'rgba(255, 25, 71, 0.2)',
+              red: '#ff1947',
+              redHover: '#d90b34',
+              redGlow: 'rgba(255, 25, 71, 0.45)',
+              dimRed: 'rgba(255, 25, 71, 0.08)'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            cyber: ['"Orbitron"', 'sans-serif'],
+            mono: ['"Share Tech Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    body {
+      background-color: #040406;
+      background-image: 
+        linear-gradient(rgba(255, 25, 71, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 25, 71, 0.015) 1px, transparent 1px);
+      background-size: 30px 30px;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Elegant Scrollbars */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #08080c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 25, 71, 0.35);
+      border-radius: 99px;
+    }
+
+    .glass-deck-panel {
+      background: rgba(14, 14, 22, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 25, 71, 0.18);
+      box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.85);
+    }
+
+    .red-glow-heavy {
+      box-shadow: 0 0 35px -5px rgba(255, 25, 71, 0.45);
+    }
+    
+    .tactical-scanlines {
+      position: relative;
+      overflow: hidden;
+    }
+    .tactical-scanlines::after {
+      content: " ";
+      display: block;
+      position: absolute;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%);
+      z-index: 10;
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      background: rgba(255, 25, 71, 0.05);
+      border: 1px solid rgba(255, 25, 71, 0.15);
+      border-radius: 99px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 14px;
+      width: 14px;
+      border-radius: 99px;
+      background: #ff1947;
+      box-shadow: 0 0 8px #ff1947;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="text-stone-200 font-sans min-h-screen overflow-x-hidden selection:bg-cyber-red selection:text-black pb-4">
+
+  <!-- Ambient background glow elements -->
+  <div class="fixed -top-40 -left-40 w-80 h-80 bg-red-950/10 rounded-full blur-[140px] pointer-events-none z-0"></div>
+  <div class="fixed bottom-0 -right-40 w-96 h-96 bg-rose-950/20 rounded-full blur-[160px] pointer-events-none opacity-30 z-0"></div>
+
+  <!-- Operational Header -->
+  <div class="w-full bg-cyber-black/95 border-b border-cyber-border/70 px-4 py-2.5 text-[10px] font-mono text-zinc-500 tracking-wider flex justify-between items-center z-50 relative backdrop-blur-md">
+    <div class="flex items-center space-x-3">
+      <span class="flex items-center"><span class="w-1.5 h-1.5 bg-cyber-red rounded-full mr-1.5 animate-ping"></span>STATUS: <span class="text-emerald-400 ml-1">MOBILE LIVE</span></span>
+    </div>
+    <!-- PWA Install Button (Displays on Android Chrome/Firefox if supported) -->
+    <button id="pwa-install-btn" class="hidden px-2.5 py-0.5 rounded-full border border-cyber-red bg-cyber-red/20 text-[9px] font-bold text-cyber-red animate-pulse" title="Install App on Android">
+      INSTALL APP
+    </button>
+    <div class="flex items-center space-x-3">
+      <button id="toggle-sfx" class="px-2 py-0.5 rounded-full border border-cyber-red/30 bg-cyber-red/10 text-[9px] font-bold text-cyber-red">
+        FEEDBACK: ON
+      </button>
+    </div>
+  </div>
+
+  <div class="relative z-10 flex flex-col min-h-screen px-4 py-4 max-w-lg mx-auto space-y-4">
+    
+    <!-- Top Identity Branding -->
+    <header class="flex items-center justify-between bg-cyber-black/40 py-2">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 bg-cyber-dark border border-cyber-red/50 rounded-lg flex items-center justify-center relative shadow-[0_0_10px_rgba(255,25,71,0.25)]">
+          <svg class="w-5 h-5 text-cyber-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 10h5.25m-9.25 4a3.5 3.5 0 110-7h9.25m-9.25 7H14v-4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold font-cyber tracking-widest text-white leading-none">SONIC<span class="text-cyber-red">VIBE</span></h1>
+          <span class="text-[8px] font-mono text-zinc-500 uppercase tracking-widest">Android PWA System</span>
+        </div>
+      </div>
+
+      <!-- Quick Upload Selector -->
+      <label for="audio-upload" class="cursor-pointer bg-gradient-to-r from-red-700 to-rose-600 text-white font-cyber font-bold text-[10px] uppercase tracking-wider px-3.5 py-2 rounded-lg shadow-md active:scale-95">
+        Import Songs
+        <input id="audio-upload" type="file" multiple accept="audio/*" class="hidden">
+      </label>
+    </header>
+
+    <!-- Visualizer & Display Module -->
+    <div class="glass-deck-panel rounded-2xl overflow-hidden flex flex-col relative">
+      <div class="absolute top-3 left-3 right-3 z-20 flex justify-between items-center">
+        <!-- Viz Modes -->
+        <div class="flex bg-cyber-black/95 rounded-lg p-0.5 border border-cyber-border">
+          <button data-viz="bars" class="viz-btn px-2.5 py-1 rounded text-[8px] font-cyber tracking-widest uppercase bg-cyber-red text-black font-bold">SPECTRUM</button>
+          <button data-viz="wave" class="viz-btn px-2.5 py-1 rounded text-[8px] font-cyber tracking-widest uppercase text-stone-400">WAVE</button>
+          <button data-viz="radial" class="viz-btn px-2.5 py-1 rounded text-[8px] font-cyber tracking-widest uppercase text-stone-400">PULSE</button>
+        </div>
+        <span class="text-[8px] font-mono text-cyber-red bg-cyber-red/10 border border-cyber-red/20 px-2 py-0.5 rounded">TACTICAL DISPLAY</span>
+      </div>
+
+      <!-- Interactive Canvas Window -->
+      <div class="relative w-full h-[180px] bg-[#020203] flex items-center justify-center overflow-hidden border-b border-cyber-border/40 tactical-scanlines">
+        <canvas id="viz-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+        <div id="vinyl-container" class="relative z-20 w-24 h-24 rounded-full bg-cyber-black border-4 border-cyber-border flex items-center justify-center red-glow-heavy overflow-hidden shadow-2xl transition-all duration-500 transform scale-90">
+          <div class="absolute inset-0 rounded-full bg-cover bg-center" id="now-playing-art" style="background-image: none;"></div>
+          <div class="absolute inset-1 rounded-full border border-dashed border-cyber-red/15 animate-spin-slow"></div>
+          <div class="absolute inset-4 rounded-full border border-zinc-950/60 bg-black/40"></div>
+          <div class="w-8 h-8 rounded-full bg-cyber-red flex items-center justify-center border border-cyber-black shadow-inner z-10">
+            <div class="w-2 h-2 rounded-full bg-cyber-black"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Track Information -->
+      <div class="p-4 bg-cyber-panel">
+        <div class="overflow-hidden mb-3">
+          <h2 id="now-playing-title" class="text-sm font-bold font-cyber tracking-wide text-white truncate uppercase">CONSOLE SLEEPING</h2>
+          <p id="now-playing-artist" class="text-[10px] text-zinc-500 font-mono truncate uppercase tracking-widest mt-0.5">LOAD TRACKS FROM INTERNAL DRIVE</p>
+        </div>
+
+        <!-- Scrubber Progress Bar -->
+        <div class="relative group/timeline cursor-pointer py-1" id="progress-container">
+          <div class="w-full h-1 bg-zinc-950 border border-cyber-border/40 rounded-full overflow-hidden relative">
+            <div id="progress-bar" class="absolute top-0 left-0 h-full bg-gradient-to-r from-cyber-red to-orange-500 w-0 transition-all duration-100"></div>
+          </div>
+          <div id="progress-knob" class="absolute -top-[1px] left-0 w-2.5 h-2.5 bg-white rounded-full border border-cyber-red transform -translate-x-1/2 scale-0 group-hover/timeline:scale-100 transition-transform duration-100"></div>
+        </div>
+        <div class="flex justify-between items-center text-[9px] text-zinc-500 font-mono mt-1">
+          <span id="current-time">0:00</span>
+          <span id="duration-time">0:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Deck Controls -->
+    <div class="glass-deck-panel rounded-2xl p-4 flex flex-col space-y-4">
+      <div class="flex items-center justify-between">
+        <!-- Modifiers -->
+        <div class="flex items-center space-x-2">
+          <button id="shuffle-toggle" class="p-2 border border-cyber-border text-zinc-500 hover:text-cyber-red rounded-lg transition-all" title="Shuffle">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 16H18.5M19 19H5.5"/>
+            </svg>
+          </button>
+          <button id="repeat-toggle" class="p-2 border border-cyber-border text-zinc-500 hover:text-cyber-red rounded-lg transition-all relative" title="Repeat">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 16H18.5M19 19H5.5"/>
+            </svg>
+            <span id="repeat-badge" class="absolute bottom-1 right-1 w-1 h-1 bg-cyber-red rounded-full hidden"></span>
+          </button>
+        </div>
+
+        <!-- Master Deck Controls -->
+        <div class="flex items-center space-x-3">
+          <button id="prev-btn" class="p-2.5 bg-cyber-dark border border-cyber-border hover:border-cyber-red text-zinc-350 hover:text-cyber-red rounded-xl active:scale-90 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.334 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z"/>
+            </svg>
+          </button>
+          <button id="play-btn" class="p-4 border border-cyber-red bg-cyber-dark text-cyber-red rounded-full shadow-lg active:scale-95 hover:bg-cyber-red hover:text-black transition-all">
+            <svg id="play-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <svg id="pause-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </button>
+          <button id="next-btn" class="p-2.5 bg-cyber-dark border border-cyber-border hover:border-cyber-red text-zinc-350 hover:text-cyber-red rounded-xl active:scale-90 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 005 8v8a1 1 0 001.6.8l5.334-4zM19.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.334-4z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Volume System -->
+        <div class="flex items-center space-x-2 bg-cyber-dark p-1.5 border border-cyber-border rounded-lg max-w-[100px]">
+          <button id="mute-btn" class="text-zinc-500 hover:text-cyber-red">
+            <svg id="volume-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            </svg>
+          </button>
+          <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.75" class="w-12 accent-cyber-red bg-zinc-800 h-1 appearance-none cursor-pointer">
+        </div>
+      </div>
+    </div>
+
+    <!-- Persistent Storage Database Bank -->
+    <div class="glass-deck-panel rounded-2xl flex flex-col h-[260px] overflow-hidden">
+      <div class="px-4 py-3 border-b border-cyber-border/40 flex justify-between items-center bg-cyber-dark/60">
+        <div class="flex items-center space-x-2">
+          <h2 class="font-bold font-cyber tracking-wider text-[10px] text-stone-200 uppercase">OFFLINE DRIVE VAULT</h2>
+          <span id="library-count" class="bg-cyber-dimRed text-cyber-red text-[8px] font-mono px-2 py-0.5 border border-cyber-red/25 rounded-full">0 SONGS</span>
+        </div>
+        <button id="wipe-db" class="text-[9px] font-mono text-zinc-500 hover:text-cyber-red uppercase">wipe storage</button>
+      </div>
+
+      <!-- Live Search Filter -->
+      <div class="p-2.5 bg-cyber-black/80 border-b border-cyber-border/20">
+        <input id="song-search" type="text" placeholder="Search saved audio..." class="w-full bg-cyber-dark/90 border border-cyber-border/40 text-stone-300 placeholder-zinc-600 text-[10px] px-3 py-2 rounded-lg focus:outline-none">
+      </div>
+
+      <!-- Database Items Grid -->
+      <div id="library-container" class="flex-grow overflow-y-auto p-3 space-y-1 bg-cyber-dark/15">
+        <div id="library-empty-state" class="flex flex-col items-center justify-center py-12 text-center">
+          <p class="text-[10px] font-cyber tracking-wider text-zinc-500 uppercase">DRIVE STORAGE IS EMPTY</p>
+          <p class="text-[8px] font-mono text-zinc-600 mt-1 uppercase">TAP "IMPORT SONGS" TO CACHE MEDIA</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5-Band Equalizer Dashboard -->
+    <div class="glass-deck-panel rounded-2xl p-4">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-cyber font-bold tracking-wider text-[9px] text-zinc-400 uppercase">STUDIO BALANCER</h3>
+        <select id="eq-presets-select" class="bg-cyber-black text-stone-400 font-mono text-[8px] uppercase border border-cyber-border px-2 py-0.5 rounded">
+          <option value="flat">Flat / Flat</option>
+          <option value="bassboost">Bass Boost</option>
+          <option value="vocal">Vocal Clear</option>
+          <option value="electronic">Electronic</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-5 gap-1.5">
+        <!-- 5 Compact EQ Sliders -->
+        <div class="flex flex-col items-center py-2 bg-cyber-black/70 border border-cyber-border/40 rounded-lg">
+          <span class="text-[8px] font-mono text-zinc-500">60Hz</span>
+          <input id="eq-band-1" type="range" min="-12" max="12" step="1" value="0" orient="vertical" class="accent-cyber-red bg-zinc-850 w-1 rounded cursor-pointer h-16 mt-2" style="-webkit-appearance: slider-vertical;">
+        </div>
+        <div class="flex flex-col items-center py-2 bg-cyber-black/70 border border-cyber-border/40 rounded-lg">
+          <span class="text-[8px] font-mono text-zinc-500">250Hz</span>
+          <input id="eq-band-2" type="range" min="-12" max="12" step="1" value="0" orient="vertical" class="accent-cyber-red bg-zinc-850 w-1 rounded cursor-pointer h-16 mt-2" style="-webkit-appearance: slider-vertical;">
+        </div>
+        <div class="flex flex-col items-center py-2 bg-cyber-black/70 border border-cyber-border/40 rounded-lg">
+          <span class="text-[8px] font-mono text-zinc-500">1kHz</span>
+          <input id="eq-band-3" type="range" min="-12" max="12" step="1" value="0" orient="vertical" class="accent-cyber-red bg-zinc-850 w-1 rounded cursor-pointer h-16 mt-2" style="-webkit-appearance: slider-vertical;">
+        </div>
+        <div class="flex flex-col items-center py-2 bg-cyber-black/70 border border-cyber-border/40 rounded-lg">
+          <span class="text-[8px] font-mono text-zinc-500">4kHz</span>
+          <input id="eq-band-4" type="range" min="-12" max="12" step="1" value="0" orient="vertical" class="accent-cyber-red bg-zinc-850 w-1 rounded cursor-pointer h-16 mt-2" style="-webkit-appearance: slider-vertical;">
+        </div>
+        <div class="flex flex-col items-center py-2 bg-cyber-black/70 border border-cyber-border/40 rounded-lg">
+          <span class="text-[8px] font-mono text-zinc-500">12kHz</span>
+          <input id="eq-band-5" type="range" min="-12" max="12" step="1" value="0" orient="vertical" class="accent-cyber-red bg-zinc-850 w-1 rounded cursor-pointer h-16 mt-2" style="-webkit-appearance: slider-vertical;">
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // System Variables
+    let playlist = [];
+    let filteredPlaylist = [];
+    let currentIndex = -1;
+    let isPlaying = false;
+    let isMuted = false;
+    let previousVolume = 0.75;
+    let currentVolume = 0.75;
+    
+    let isShuffle = false;
+    let repeatState = 'none'; 
+    let currentVizType = 'bars';
+    let sfxAudioEnabled = true;
+
+    // Cache elements
+    const audioUpload = document.getElementById('audio-upload');
+    const dropZone = document.body; // Full page drops on mobile
+    const libraryContainer = document.getElementById('library-container');
+    const libraryCountBadge = document.getElementById('library-count');
+    const libraryEmptyState = document.getElementById('library-empty-state');
+    const wipeDbBtn = document.getElementById('wipe-db');
+    const songSearch = document.getElementById('song-search');
+    const toggleSfxBtn = document.getElementById('toggle-sfx');
+
+    const nowPlayingTitle = document.getElementById('now-playing-title');
+    const nowPlayingArtist = document.getElementById('now-playing-artist');
+    const nowPlayingArt = document.getElementById('now-playing-art');
+    
+    const playBtn = document.getElementById('play-btn');
+    const playIcon = document.getElementById('play-icon');
+    const pauseIcon = document.getElementById('pause-icon');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const progressContainer = document.getElementById('progress-container');
+    const progressBar = document.getElementById('progress-bar');
+    const progressKnob = document.getElementById('progress-knob');
+    const currentTimeText = document.getElementById('current-time');
+    const durationTimeText = document.getElementById('duration-time');
+    const vinylContainer = document.getElementById('vinyl-container');
+    
+    const shuffleToggle = document.getElementById('shuffle-toggle');
+    const repeatToggle = document.getElementById('repeat-toggle');
+    const repeatBadge = document.getElementById('repeat-badge');
+    
+    const volumeSlider = document.getElementById('volume-slider');
+    const muteBtn = document.getElementById('mute-btn');
+    
+    // Equalizer
+    const eqSliders = [
+      document.getElementById('eq-band-1'),
+      document.getElementById('eq-band-2'),
+      document.getElementById('eq-band-3'),
+      document.getElementById('eq-band-4'),
+      document.getElementById('eq-band-5')
+    ];
+    const eqPresetsSelect = document.getElementById('eq-presets-select');
+
+    const EQ_PRESETS = {
+      flat: [0, 0, 0, 0, 0],
+      bassboost: [8, 5, 0, -1, -2],
+      vocal: [-3, -1, 4, 6, 2],
+      electronic: [6, 2, 0, 2, 5]
+    };
+
+    let audioContext;
+    let sfxAudioContext;
+    let audioElement;
+    let sourceNode;
+    let analyserNode;
+    let eqFilters = [];
+    let canvas, ctx;
+    let animationId;
+
+    // Database Setup
+    let db;
+    const DB_NAME = "SonicVibeProDB";
+    const STORE_NAME = "audio_tracks";
+
+    audioElement = new Audio();
+    audioElement.crossOrigin = "anonymous";
+
+    // Setup Canvas Visualizer Dimensions
+    canvas = document.getElementById('viz-canvas');
+    ctx = canvas.getContext('2d');
+    
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // REGISTER MOBILE SERVICE WORKER FOR OFFLINE PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('Service Worker Registered successfully.'))
+          .catch(err => console.log('Service Worker registration failed:', err));
+      });
+    }
+
+    // Android PWA Install Event Hook
+    let deferredPrompt;
+    const installBtn = document.getElementById('pwa-install-btn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove('hidden');
+    });
+
+    installBtn.addEventListener('click', () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then((choiceResult) => {
+          if (choiceResult.outcome === 'accepted') {
+            installBtn.classList.add('hidden');
+          }
+          deferredPrompt = null;
+        });
+      }
+    });
+
+    // ────────────────────────────────────────────────────────
+    // INDEXEDDB DATABASE OPERATIONS
+    // ────────────────────────────────────────────────────────
+    function initDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = (e) => {
+          const dbInstance = e.target.result;
+          if (!dbInstance.objectStoreNames.contains(STORE_NAME)) {
+            dbInstance.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        request.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        request.onerror = (e) => reject(e);
+      });
+    }
+
+    function storeTrackInDB(track) {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], "readwrite");
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.put(track);
+        request.onsuccess = () => resolve();
+        request.onerror = (e) => reject(e);
+      });
+    }
+
+    function loadTracksFromDB() {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], "readonly");
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = (e) => reject(e);
+      });
+    }
+
+    function deleteTrackFromDB(id) {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], "readwrite");
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.delete(id);
+        request.onsuccess = () => resolve();
+        request.onerror = (e) => reject(e);
+      });
+    }
+
+    // ────────────────────────────────────────────────────────
+    // LOW LATENCY MECHANICAL UI SYNTH SOUNDS
+    // ────────────────────────────────────────────────────────
+    function playSfx(type) {
+      if (!sfxAudioEnabled) return;
+      try {
+        if (!sfxAudioContext) {
+          sfxAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (sfxAudioContext.state === 'suspended') {
+          sfxAudioContext.resume();
+        }
+        const ctx = sfxAudioContext;
+        const now = ctx.currentTime;
+        
+        if (type === 'click') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(900, now);
+          osc.frequency.exponentialRampToValueAtTime(100, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(now + 0.1);
+        } else if (type === 'success') {
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc1.frequency.setValueAtTime(700, now);
+          osc1.frequency.setValueAtTime(1000, now + 0.07);
+          osc2.frequency.setValueAtTime(1400, now);
+          osc2.frequency.setValueAtTime(2000, now + 0.07);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(ctx.destination);
+          osc1.start();
+          osc2.start();
+          osc1.stop(now + 0.25);
+          osc2.stop(now + 0.25);
+        }
+      } catch (err) {}
+    }
+
+    const soundElements = [playBtn, prevBtn, nextBtn, shuffleToggle, repeatToggle, muteBtn, wipeDbBtn];
+    soundElements.forEach(el => {
+      el.addEventListener('click', () => playSfx('click'));
+    });
+
+    toggleSfxBtn.addEventListener('click', () => {
+      sfxAudioEnabled = !sfxAudioEnabled;
+      toggleSfxBtn.innerText = `FEEDBACK: ${sfxAudioEnabled ? 'ON' : 'OFF'}`;
+      playSfx('click');
+    });
+
+    // ────────────────────────────────────────────────────────
+    // AUDIO ENGINE SYSTEM PIPELINE
+    // ────────────────────────────────────────────────────────
+    function initAudioEngine() {
+      if (audioContext) return;
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      sourceNode = audioContext.createMediaElementSource(audioElement);
+      
+      analyserNode = audioContext.createAnalyser();
+      analyserNode.fftSize = 256;
+
+      const bandsFrequencies = [60, 250, 1000, 4000, 12000];
+      const bandsTypes = ['lowshelf', 'peaking', 'peaking', 'peaking', 'highshelf'];
+
+      let currentInput = sourceNode;
+      for (let i = 0; i < 5; i++) {
+        const filter = audioContext.createBiquadFilter();
+        filter.type = bandsTypes[i];
+        filter.frequency.value = bandsFrequencies[i];
+        filter.Q.value = 1.0; 
+        filter.gain.value = parseFloat(eqSliders[i].value);
+        
+        currentInput.connect(filter);
+        eqFilters.push(filter);
+        currentInput = filter;
+      }
+
+      currentInput.connect(analyserNode);
+      analyserNode.connect(audioContext.destination);
+
+      drawVisualizer();
+    }
+
+    function parseMetadataAndStore(file) {
+      return new Promise((resolve) => {
+        const fileReader = new FileReader();
+        fileReader.onload = function(e) {
+          const arrayBuffer = e.target.result;
+          const blob = new Blob([arrayBuffer], { type: file.type });
+          
+          const nameWithoutExt = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+          const parts = nameWithoutExt.split('-');
+          let extractedTitle = nameWithoutExt;
+          let extractedArtist = 'UNKNOWN ARTIST';
+
+          if (parts.length > 1) {
+            extractedArtist = parts[0].trim();
+            extractedTitle = parts.slice(1).join('-').trim();
+          }
+
+          const fileExtension = file.name.split('.').pop().toUpperCase();
+          const trackPayload = {
+            id: crypto.randomUUID(),
+            title: extractedTitle,
+            artist: extractedArtist,
+            format: fileExtension,
+            artUrl: "",
+            audioBlob: blob,
+            filename: file.name
+          };
+
+          jsmediatags.read(file, {
+            onSuccess: function(tag) {
+              const tags = tag.tags;
+              if (tags.title) trackPayload.title = tags.title;
+              if (tags.artist) trackPayload.artist = tags.artist;
+              
+              if (tags.picture) {
+                const pic = tags.picture;
+                let base64String = "";
+                for (let i = 0; i < pic.data.length; i++) {
+                  base64String += String.fromCharCode(pic.data[i]);
+                }
+                trackPayload.artUrl = "data:" + pic.format + ";base64," + window.btoa(base64String);
+              }
+              resolve(trackPayload);
+            },
+            onError: function() {
+              resolve(trackPayload);
+            }
+          });
+        };
+        fileReader.readAsArrayBuffer(file);
+      });
+    }
+
+    function displayLibrary() {
+      libraryContainer.innerHTML = '';
+      const query = songSearch.value.trim().toLowerCase();
+      
+      filteredPlaylist = playlist.filter(track => {
+        return track.title.toLowerCase().includes(query) || 
+               track.artist.toLowerCase().includes(query);
+      });
+
+      if (filteredPlaylist.length === 0) {
+        libraryEmptyState.classList.remove('hidden');
+        libraryCountBadge.classList.add('hidden');
+        return;
+      }
+
+      libraryEmptyState.classList.add('hidden');
+      libraryCountBadge.classList.remove('hidden');
+      libraryCountBadge.innerText = `${filteredPlaylist.length} SONGS`;
+
+      filteredPlaylist.forEach((track) => {
+        const actualIndex = playlist.findIndex(t => t.id === track.id);
+        const isCurrent = actualIndex === currentIndex;
+        
+        const card = document.createElement('div');
+        card.className = `flex items-center justify-between p-2.5 rounded-xl border transition-all ${
+          isCurrent 
+            ? 'bg-cyber-dimRed border-cyber-red/35 text-white' 
+            : 'bg-transparent border-transparent text-stone-300'
+        }`;
+
+        const thumbnailMarkup = track.artUrl 
+          ? `<img src="${track.artUrl}" class="w-8 h-8 rounded object-cover border border-cyber-border/40 shrink-0">`
+          : `<div class="w-8 h-8 rounded bg-cyber-black border border-cyber-border/30 flex items-center justify-center shrink-0 text-cyber-red">
+               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+               </svg>
+             </div>`;
+
+        card.innerHTML = `
+          <div class="flex items-center space-x-3 overflow-hidden flex-grow mr-2">
+            ${thumbnailMarkup}
+            <div class="overflow-hidden">
+              <h4 class="text-[11px] font-bold font-cyber truncate uppercase ${isCurrent ? 'text-cyber-red' : 'text-stone-200'}">${track.title}</h4>
+              <p class="text-[9px] font-mono truncate text-zinc-500 mt-0.5 uppercase tracking-wider">${track.artist}</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2 shrink-0">
+            <button data-id="${track.id}" class="remove-track-btn text-zinc-600 hover:text-cyber-red p-1 rounded-lg">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </button>
+          </div>
+        `;
+
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.remove-track-btn')) return;
+          playTrack(actualIndex);
+        });
+
+        const deleteBtn = card.querySelector('.remove-track-btn');
+        deleteBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await purgeTrack(track.id, actualIndex);
+        });
+
+        libraryContainer.appendChild(card);
+      });
+    }
+
+    async function processImportedFiles(files) {
+      const validFiles = Array.from(files).filter(file => file.type.startsWith('audio/'));
+      if (validFiles.length === 0) return;
+
+      for (const file of validFiles) {
+        try {
+          const trackRecord = await parseMetadataAndStore(file);
+          await storeTrackInDB(trackRecord);
+          playlist.push(trackRecord);
+        } catch (err) {
+          console.error("Import error", err);
+        }
+      }
+
+      playSfx('success');
+      displayLibrary();
+
+      if (currentIndex === -1 && playlist.length > 0) {
+        playTrack(0);
+      }
+    }
+
+    async function purgeTrack(id, index) {
+      await deleteTrackFromDB(id);
+      
+      if (index === currentIndex) {
+        audioElement.pause();
+        isPlaying = false;
+        updateControlsUI();
+        
+        playlist.splice(index, 1);
+        if (playlist.length > 0) {
+          const nextIdx = index >= playlist.length ? 0 : index;
+          playTrack(nextIdx);
+        } else {
+          currentIndex = -1;
+          resetPlayerHubUI();
+        }
+      } else {
+        playlist.splice(index, 1);
+        if (index < currentIndex) {
+          currentIndex--; 
+        }
+      }
+      displayLibrary();
+    }
+
+    wipeDbBtn.addEventListener('click', () => {
+      if (!confirm("Are you sure you want to permanently clear all saved local songs from this device?")) return;
+      const transaction = db.transaction([STORE_NAME], "readwrite");
+      const store = transaction.objectStore(STORE_NAME);
+      store.clear().onsuccess = () => {
+        playlist = [];
+        currentIndex = -1;
+        audioElement.pause();
+        isPlaying = false;
+        resetPlayerHubUI();
+        updateControlsUI();
+        displayLibrary();
+        playSfx('success');
+      };
+    });
+
+    songSearch.addEventListener('input', () => displayLibrary());
+
+    function resetPlayerHubUI() {
+      nowPlayingTitle.innerText = "CONSOLE SLEEPING";
+      nowPlayingArtist.innerText = "LOAD TRACKS FROM INTERNAL DRIVE";
+      progressBar.style.width = '0%';
+      progressKnob.style.left = '0%';
+      currentTimeText.innerText = "0:00";
+      durationTimeText.innerText = "0:00";
+      vinylContainer.classList.remove('animate-spin-slow');
+      vinylContainer.style.borderColor = "rgba(255, 25, 71, 0.15)";
+      nowPlayingArt.style.backgroundImage = 'none';
+    }
+
+    async function playTrack(index) {
+      if (playlist.length === 0) return;
+      
+      if (index < 0) {
+        index = playlist.length - 1;
+      } else if (index >= playlist.length) {
+        index = 0;
+      }
+
+      currentIndex = index;
+      const track = playlist[index];
+      const trackLocalUrl = URL.createObjectURL(track.audioBlob);
+      audioElement.src = trackLocalUrl;
+      
+      try {
+        initAudioEngine();
+        if (audioContext && audioContext.state === 'suspended') {
+          await audioContext.resume();
+        }
+
+        await audioElement.play();
+        isPlaying = true;
+        
+        nowPlayingTitle.innerText = track.title;
+        nowPlayingArtist.innerText = track.artist;
+        
+        if (track.artUrl) {
+          nowPlayingArt.style.backgroundImage = `url('${track.artUrl}')`;
+        } else {
+          nowPlayingArt.style.backgroundImage = 'none';
+        }
+
+        vinylContainer.classList.add('animate-spin-slow');
+        vinylContainer.style.borderColor = "#ff1947";
+
+        displayLibrary();
+        updateControlsUI();
+      } catch (err) {
+        console.error("Audio trigger failed:", err);
+      }
+    }
+
+    async function togglePlay() {
+      if (playlist.length === 0) return;
+      if (currentIndex === -1) {
+        playTrack(0);
+        return;
+      }
+
+      initAudioEngine();
+      if (audioContext && audioContext.state === 'suspended') {
+        await audioContext.resume();
+      }
+
+      if (isPlaying) {
+        audioElement.pause();
+        isPlaying = false;
+        vinylContainer.classList.remove('animate-spin-slow');
+        vinylContainer.style.borderColor = "rgba(255, 25, 71, 0.15)";
+      } else {
+        await audioElement.play();
+        isPlaying = true;
+        vinylContainer.classList.add('animate-spin-slow');
+        vinylContainer.style.borderColor = "#ff1947";
+      }
+      
+      updateControlsUI();
+      displayLibrary();
+    }
+
+    function updateControlsUI() {
+      if (isPlaying) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+      } else {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+      }
+
+      if (isShuffle) {
+        shuffleToggle.classList.add('text-cyber-red', 'bg-cyber-dimRed', 'border-cyber-red');
+      } else {
+        shuffleToggle.classList.remove('text-cyber-red', 'bg-cyber-dimRed', 'border-cyber-red');
+      }
+
+      if (repeatState !== 'none') {
+        repeatToggle.classList.add('text-cyber-red', 'bg-cyber-dimRed', 'border-cyber-red');
+        repeatBadge.classList.remove('hidden');
+      } else {
+        repeatToggle.classList.remove('text-cyber-red', 'bg-cyber-dimRed', 'border-cyber-red');
+        repeatBadge.classList.add('hidden');
+      }
+    }
+
+    function playNext() {
+      if (playlist.length === 0) return;
+      if (isShuffle) {
+        const nextRand = Math.floor(Math.random() * playlist.length);
+        playTrack(nextRand);
+      } else {
+        playTrack(currentIndex + 1);
+      }
+    }
+
+    function playPrevious() {
+      if (playlist.length === 0) return;
+      playTrack(currentIndex - 1);
+    }
+
+    // Touch Swiping Gesture Support (Left/Right to skip tracks)
+    let touchstartX = 0;
+    let touchendX = 0;
+    
+    function handleGesture() {
+      if (touchendX < touchstartX - 100) {
+        playNext(); // Swipe Left -> Next
+        playSfx('click');
+      }
+      if (touchendX > touchstartX + 100) {
+        playPrevious(); // Swipe Right -> Prev
+        playSfx('click');
+      }
+    }
+
+    vinylContainer.addEventListener('touchstart', e => {
+      touchstartX = e.changedTouches[0].screenX;
+    });
+
+    vinylContainer.addEventListener('touchend', e => {
+      touchendX = e.changedTouches[0].screenX;
+      handleGesture();
+    });
+
+    audioElement.addEventListener('timeupdate', () => {
+      if (audioElement.duration) {
+        const percent = (audioElement.currentTime / audioElement.duration) * 100;
+        progressBar.style.width = `${percent}%`;
+        progressKnob.style.left = `${percent}%`;
+        currentTimeText.innerText = formatTime(audioElement.currentTime);
+        durationTimeText.innerText = formatTime(audioElement.duration);
+      }
+    });
+
+    audioElement.addEventListener('loadedmetadata', () => {
+      durationTimeText.innerText = formatTime(audioElement.duration);
+    });
+
+    audioElement.addEventListener('ended', () => {
+      if (repeatState === 'one') {
+        audioElement.currentTime = 0;
+        audioElement.play();
+      } else if (repeatState === 'all' && currentIndex === playlist.length - 1 && !isShuffle) {
+        playTrack(0);
+      } else {
+        playNext();
+      }
+    });
+
+    function formatTime(seconds) {
+      if (isNaN(seconds)) return "0:00";
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    progressContainer.addEventListener('click', (e) => {
+      if (!audioElement.duration) return;
+      const rect = progressContainer.getBoundingClientRect();
+      const pos = (e.clientX - rect.left) / rect.width;
+      audioElement.currentTime = pos * audioElement.duration;
+    });
+
+    audioUpload.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        processImportedFiles(e.target.files);
+      }
+    });
+
+    // Touch Drag and Drop files implementation
+    dropZone.addEventListener('dragover', e => e.preventDefault());
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (e.dataTransfer.files.length > 0) {
+        processImportedFiles(e.dataTransfer.files);
+      }
+    });
+
+    playBtn.addEventListener('click', togglePlay);
+    nextBtn.addEventListener('click', playNext);
+    prevBtn.addEventListener('click', playPrevious);
+
+    shuffleToggle.addEventListener('click', () => {
+      isShuffle = !isShuffle;
+      updateControlsUI();
+    });
+
+    repeatToggle.addEventListener('click', () => {
+      if (repeatState === 'none') {
+        repeatState = 'all';
+      } else if (repeatState === 'all') {
+        repeatState = 'one';
+      } else {
+        repeatState = 'none';
+      }
+      updateControlsUI();
+    });
+
+    function handleVolumeChange(val) {
+      currentVolume = parseFloat(val);
+      audioElement.volume = currentVolume;
+      localStorage.setItem('sonicvibe_volume', currentVolume);
+    }
+
+    const savedVolume = localStorage.getItem('sonicvibe_volume');
+    if (savedVolume !== null) {
+      currentVolume = parseFloat(savedVolume);
+      volumeSlider.value = currentVolume;
+      audioElement.volume = currentVolume;
+    }
+
+    volumeSlider.addEventListener('input', (e) => handleVolumeChange(e.target.value));
+
+    muteBtn.addEventListener('click', () => {
+      if (isMuted) {
+        handleVolumeChange(previousVolume);
+        volumeSlider.value = previousVolume;
+        isMuted = false;
+      } else {
+        previousVolume = currentVolume;
+        handleVolumeChange(0);
+        volumeSlider.value = 0;
+        isMuted = true;
+      }
+    });
+
+    eqSliders.forEach((slider, index) => {
+      slider.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (eqFilters[index]) eqFilters[index].gain.value = val;
+      });
+    });
+
+    eqPresetsSelect.addEventListener('change', (e) => {
+      const presetName = e.target.value;
+      const values = EQ_PRESETS[presetName];
+      if (values) {
+        for (let i = 0; i < 5; i++) {
+          eqSliders[i].value = values[i];
+          if (eqFilters[i]) eqFilters[i].gain.value = values[i];
+        }
+        playSfx('success');
+      }
+    });
+
+    const vizBtns = document.querySelectorAll('.viz-btn');
+    vizBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        vizBtns.forEach(b => {
+          b.classList.remove('bg-cyber-red', 'text-black', 'font-bold');
+          b.classList.add('text-stone-400');
+        });
+        btn.classList.add('bg-cyber-red', 'text-black', 'font-bold');
+        btn.classList.remove('text-stone-400');
+        currentVizType = btn.getAttribute('data-viz');
+      });
+    });
+
+    // Mobile-optimized WebGL/Canvas Graphics Pipeline
+    function drawVisualizer() {
+      animationId = requestAnimationFrame(drawVisualizer);
+      const width = canvas.width / (window.devicePixelRatio || 1);
+      const height = canvas.height / (window.devicePixelRatio || 1);
+
+      ctx.fillStyle = 'rgba(4, 4, 6, 0.25)';
+      ctx.fillRect(0, 0, width, height);
+
+      if (!analyserNode) return;
+      const bufferLength = analyserNode.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+
+      if (currentVizType === 'wave') {
+        analyserNode.getByteTimeDomainData(dataArray);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ff1947'; 
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = '#ff1947';
+        ctx.beginPath();
+        const sliceWidth = width / bufferLength;
+        let x = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          const v = dataArray[i] / 128.0;
+          const y = (v * height) / 2;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          x += sliceWidth;
+        }
+        ctx.lineTo(width, height / 2);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else if (currentVizType === 'radial') {
+        analyserNode.getByteFrequencyData(dataArray);
+        const centerX = width / 2;
+        const centerY = height / 2;
+        const baseRadius = 50; 
+        const numPoints = 60;
+        ctx.lineWidth = 2.2;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = 'rgba(255, 25, 71, 0.5)';
+        ctx.beginPath();
+        for (let i = 0; i < numPoints; i++) {
+          const angle = (i / numPoints) * Math.PI * 2;
+          const dataIndex = Math.floor((i / numPoints) * (bufferLength / 2));
+          const freqValue = dataArray[dataIndex] || 0;
+          const offsetRadius = (freqValue / 255) * 35;
+          const r = baseRadius + offsetRadius;
+          const x = centerX + Math.cos(angle) * r;
+          const y = centerY + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = '#ff1947';
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else {
+        analyserNode.getByteFrequencyData(dataArray);
+        const barWidth = (width / (bufferLength * 0.6)) * 1.5;
+        let barHeight;
+        let x = 0;
+        for (let i = 0; i < bufferLength * 0.7; i++) {
+          barHeight = (dataArray[i] / 255) * (height * 0.7);
+          const intensity = dataArray[i] / 255;
+          ctx.fillStyle = `rgba(255, 25, 71, ${0.4 + intensity * 0.6})`;
+          ctx.beginPath();
+          ctx.roundRect(x, height - barHeight - 2, barWidth - 2, barHeight + 2, [3, 3, 0, 0]);
+          ctx.fill();
+          x += barWidth;
+        }
+      }
+    }
+
+    // Launch Routines
+    window.onload = async () => {
+      try {
+        await initDatabase();
+        playlist = await loadTracksFromDB();
+        displayLibrary();
+      } catch (err) {
+        console.error("Local secure database initial error:", err);
+      }
+    }
+  </script>
+</body>
+</html>
+

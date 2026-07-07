@@ -1,0 +1,18 @@
+{
+  "short_name": "SonicVibe",
+  "name": "SonicVibe Pro GX Audio",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3039/3039401.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#040406",
+  "theme_color": "#040406",
+  "display": "standalone",
+  "orientation": "portrait"
+}
+
